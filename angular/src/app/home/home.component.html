@@ -1,59 +1,53 @@
 <main class="home">
-  <section class="hero" aria-labelledby="hero-title">
-    <img
-      class="hero-image"
-      src="images/meson-piscina-atardecer.png"
-      alt="Piscina y campos del Mesón del Desierto al atardecer"
-    >
-    <div class="hero-overlay" aria-hidden="true"></div>
+  <section class="hero" aria-labelledby="hero-title" *ngIf="!search">
     <div class="hero-content">
-      <p class="hero-location">Ica, Perú</p>
-      <h1 id="hero-title">El Mesón del Desierto</h1>
-      <p class="hero-description">
-        Gastronomía iqueña, naturaleza y momentos para disfrutar en un solo lugar.
-      </p>
-      <a class="hero-action" href="#productos">Ver productos</a>
+      <p class="section-label">Ica, Perú</p>
+      <h1 id="hero-title">El Mesón <span>del Desierto</span></h1>
+      <p class="hero-description">Platos iqueños, dulces tradicionales y bebidas para compartir.</p>
+      <div class="hero-actions">
+        <a class="hero-action" routerLink="." fragment="productos">Ver la carta</a>
+        <a class="hero-secondary" routerLink="/categories">Explorar categorías</a>
+      </div>
     </div>
-  </section>
-
-  <section class="story" aria-labelledby="story-title">
-    <div class="story-copy">
-      <p class="section-label">Nuestra esencia</p>
-      <h2 id="story-title">Sabores de Ica en un entorno único</h2>
-      <p>
-        En <strong>El Mesón del Desierto</strong> celebramos la riqueza gastronómica de Ica con un enfoque contemporáneo. Nuestra cocina reúne ingredientes locales, tradición y una presentación preparada para compartir.
-      </p>
-    </div>
-
-    <div class="story-gallery">
-      <img
-        class="story-image story-image-portrait"
-        src="images/meson-jardin.png"
-        alt="Jardines y letrero del Mesón del Desierto"
-      >
-      <img
-        class="story-image story-image-landscape"
-        src="images/meson-letrero.png"
-        alt="Letrero principal del Mesón del Desierto bajo el cielo de Ica"
-      >
-    </div>
+    <img class="hero-image" src="images/meson-piscina-atardecer.png"
+      alt="Piscina y campos del Mesón del Desierto al atardecer" fetchpriority="high">
   </section>
 
   <section id="productos" class="products-section" aria-labelledby="products-title">
-    <div class="products-heading">
-      <p class="section-label">Nuestra selección</p>
-      <h2 id="products-title">Productos</h2>
-      <p>Explora el catálogo de El Mesón del Desierto y descubre los sabores de Ica.</p>
-    </div>
+    <header class="products-heading">
+      <div>
+        <p class="section-label">La carta</p>
+        <h2 id="products-title">{{search ? 'Resultados de búsqueda' : 'Sabores de Ica'}}</h2>
+        <p>{{search ? 'Productos que coinciden con «' + search + '».' : 'Elige tus favoritos y revisa tu pedido en el carrito.'}}</p>
+      </div>
+      <a class="hero-secondary" routerLink="/categories">Ver categorías</a>
+    </header>
 
-    <p *ngIf="error" class="error" role="alert">{{error}}</p>
-    <div *ngIf="!error">
+    <div class="catalog-status" *ngIf="loading" role="status">Cargando la carta…</div>
+    <div class="catalog-status" *ngIf="error" role="alert">
+      <p>{{error}}</p>
+      <button type="button" class="hero-secondary" (click)="retry()">Reintentar</button>
+    </div>
+    <div class="catalog-status" *ngIf="!loading && !error && !products.length" role="status">
+      <p>{{search ? 'No encontramos productos para esta búsqueda.' : 'Aún no hay productos disponibles.'}}</p>
+      <a *ngIf="search" class="hero-secondary" routerLink="/home" fragment="productos">Volver a la carta</a>
+    </div>
+    <ng-container *ngIf="!loading && !error && products.length">
       <app-productlist [products]="products"></app-productlist>
-      <app-pagination
-        [currentPage]="currentPage"
-        [totalPages]="totalPages"
-        (pageChange)="changePage($event)"
-      ></app-pagination>
+      <app-pagination *ngIf="totalPages > 1" [currentPage]="currentPage" [totalPages]="totalPages"
+        (pageChange)="changePage($event)"></app-pagination>
+    </ng-container>
+  </section>
+
+  <section class="story" aria-labelledby="story-title" *ngIf="!search">
+    <div class="story-copy">
+      <p class="section-label">Sobre el Mesón</p>
+      <h2 id="story-title">Gastronomía y paisaje iqueños</h2>
+      <p>En <strong>El Mesón del Desierto</strong> reunimos ingredientes locales y platos tradicionales en un espacio rodeado de naturaleza.</p>
+    </div>
+    <div class="story-gallery">
+      <img src="images/meson-jardin.png" alt="Jardines y letrero del Mesón del Desierto" loading="lazy">
+      <img src="images/meson-letrero.png" alt="Letrero del Mesón bajo el cielo de Ica" loading="lazy">
     </div>
   </section>
 </main>

@@ -1,51 +1,70 @@
-<div class="container">
-    <h2 style="text-align: center; color: #f68b1e; font-size: 2.4rem; font-weight: 700;">
-  Mi carrito
-</h2>
+<main class="checkout-page">
+  <header class="checkout-heading">
+    <h1 #heading tabindex="-1">{{step === 'cart' ? 'Mi carrito' : step === 'review' ? 'Revisa tu pedido' : 'Pedido registrado'}}</h1>
+    <p *ngIf="step !== 'complete'">Elige las cantidades, revisa el total y confirma tu pedido.</p>
+  </header>
 
-    <p *ngIf="message" class="message">{{message}}</p>
+  <ol class="checkout-steps" aria-label="Progreso del pedido">
+    <li [attr.aria-current]="step === 'cart' ? 'step' : null"><span>1</span> Carrito</li>
+    <li [attr.aria-current]="step === 'review' ? 'step' : null"><span>2</span> Revisión</li>
+    <li [attr.aria-current]="step === 'complete' ? 'step' : null"><span>3</span> Pedido registrado</li>
+  </ol>
 
-    <div *ngIf="cart.length === 0">
-        <p>Tu carrito esta vacio</p>
-    </div>
+  <p *ngIf="message" class="checkout-alert" role="alert">{{message}}</p>
 
-    <div *ngIf="cart.length > 0">
-        <ul>
-            <li *ngFor="let item of cart" class="item">
-                <img [src]="item.imageUrl" [alt]="item.name">
-                <div>
-                    <h2>{{item.name}}</h2>
-                    <p>{{item.description}}</p>
-                    <span class="price">${{item.price.toFixed(2)}}</span>
+  <section *ngIf="step === 'complete'" class="checkout-empty" aria-label="Confirmación del pedido">
+    <p role="status">Recibimos tu pedido. Puedes ver su estado en el historial de tu cuenta.</p>
+    <a class="checkout-primary" routerLink="/profile">Ver mis pedidos</a>
+    <a class="checkout-link" routerLink="/home" fragment="productos">Seguir explorando</a>
+  </section>
 
-                    <div class="controls">
-                        <button (click)="decrementItem(item.id)" >-</button>
-                        <span>{{item.quantity}}</span>
-                        <button (click)="incrementItem(item.id)">+</button>
-                    </div>
-                </div>
-            </li>
-        </ul>
-        <h2>Total: ${{totalPrice.toFixed(2)}}</h2>
-        <button class="checkout" (click)="handleCheckOut()">Finalizar compra</button>
-        <button class="clear" (click)="clearCart()">Limpia el carrito</button>
-        <a href="https://www.mercadopago.com.pe/checkout/v1/redirect?pref_id=1835790217-1762fa61-b1e3-4f77-9b2b-bd9858bf6544" target="_blank">
-  <button>Pagar con Tarjeta</button>
-</a>
+  <section *ngIf="step === 'cart' && !cart.length" class="checkout-empty" aria-label="Carrito vacío">
+    <p>Tu carrito está vacío.</p>
+    <a class="checkout-primary" routerLink="/home" fragment="productos">Ver la carta</a>
+  </section>
 
-    </div>
-</div>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
-<br>
+  <div *ngIf="cart.length && step !== 'complete'" class="checkout-columns">
+    <section class="checkout-items" aria-label="Productos del pedido">
+      <ul>
+        <li *ngFor="let item of cart" class="checkout-item">
+          <img [src]="item.imageUrl" alt="" loading="lazy">
+          <div class="checkout-item-info">
+            <h2>{{item.name}}</h2>
+            <p>{{item.price.toFixed(2) | currency}} por unidad</p>
+            <div *ngIf="step === 'cart'; else reviewQuantity" class="checkout-controls">
+              <button type="button" (click)="decrementItem(item.id)" [attr.aria-label]="'Reducir cantidad de ' + item.name">−</button>
+              <span aria-live="polite">{{item.quantity}}</span>
+              <button type="button" (click)="incrementItem(item.id)" [attr.aria-label]="'Aumentar cantidad de ' + item.name">+</button>
+              <button class="checkout-text-button" type="button" (click)="removeItem(item.id)" [attr.aria-label]="'Quitar ' + item.name">Quitar</button>
+            </div>
+            <ng-template #reviewQuantity>
+              <p>Cantidad: {{item.quantity}}</p>
+            </ng-template>
+          </div>
+          <strong class="checkout-subtotal">{{(item.price * item.quantity) | currency}}</strong>
+        </li>
+      </ul>
+    </section>
 
+    <aside class="checkout-summary" aria-labelledby="summary-title">
+      <h2 id="summary-title">Resumen</h2>
+      <div class="checkout-total"><span>Total</span><strong>{{totalPrice | currency}}</strong></div>
+      <ng-container *ngIf="step === 'cart'; else confirmation">
+        <button type="button" class="checkout-primary" (click)="showReview(heading)">Revisar pedido</button>
+        <button type="button" class="checkout-text-button" (click)="clearCart()">Vaciar carrito</button>
+      </ng-container>
+      <ng-template #confirmation>
+        <p *ngIf="!isAuthenticated">Inicia sesión para registrar el pedido y consultarlo luego en tu cuenta.</p>
+        <button *ngIf="!isAuthenticated" type="button" class="checkout-primary" aria-haspopup="dialog" (click)="login.open()">Iniciar sesión</button>
+        <button *ngIf="isAuthenticated" type="button" class="checkout-primary" [disabled]="submitting" (click)="handleCheckOut(heading)">
+          {{submitting ? 'Registrando pedido…' : 'Confirmar pedido'}}
+        </button>
+        <button type="button" class="checkout-text-button" (click)="returnToCart(heading)" [disabled]="submitting">Volver al carrito</button>
+        <div class="checkout-external">
+          <a href="https://www.mercadopago.com.pe/checkout/v1/redirect?pref_id=1835790217-1762fa61-b1e3-4f77-9b2b-bd9858bf6544" target="_blank" rel="noopener noreferrer">Abrir Mercado Pago</a>
+          <p>Se abre en otra pestaña. Registra el pedido con «Confirmar pedido».</p>
+        </div>
+      </ng-template>
+    </aside>
+  </div>
+</main>
