@@ -1,27 +1,31 @@
-<div class="product-details" *ngIf="product; else loading">
+<div class="product-details" *ngIf="product; else pending">
+    <a routerLink="/carta">← Volver a la carta</a>
+    <figure class="detail-image">
+        <img [src]="product.imageUrl" [alt]="product.name">
+        <figcaption *ngIf="(product.imageUrl || '').startsWith('images/carta/')">Imagen referencial</figcaption>
+    </figure>
+    <h1>{{product.name}}</h1>
+    <p>{{product.description}}</p>
 
-    <img [src]="product?.imageUrl" [alt]="product?.name">
-    <h3>{{product?.name}}</h3>
-    <p>{{product?.description}}</p>
-    <span>${{product.price.toFixed(2)}}</span>
-
-
-    <ng-container *ngIf="cartItem; else addToCartBtn">
-        <div class="quantity-controls">
-            <button (click)="decrementItem()">-</button>
+    <ng-container *ngIf="product.price != null; else inquiry">
+        <span>{{product.price | currency}}</span>
+        <div class="quantity-controls" *ngIf="cartItem; else addToCartBtn">
+            <button type="button" (click)="decrementItem()" aria-label="Reducir cantidad">−</button>
             <span>{{cartItem.quantity}}</span>
-            <button (click)="incrementItem()">+</button>
+            <button type="button" (click)="incrementItem()" aria-label="Aumentar cantidad">+</button>
         </div>
+        <ng-template #addToCartBtn>
+            <button type="button" (click)="addToCart()">Añadir al carrito</button>
+        </ng-template>
     </ng-container>
 
-
-    <ng-template #addToCartBtn>
-        <button (click)="addToCart()">Añadir al carrito</button>
+    <ng-template #inquiry>
+        <strong>Precio a consultar</strong>
+        <p>Confirma el precio y la disponibilidad directamente con el Mesón del Desierto.</p>
     </ng-template>
-    
-
 </div>
 
-<ng-template #loading>
-    <p>Cargando los detalles del producto ..</p>
+<ng-template #pending>
+    <p *ngIf="error; else loading" role="alert">{{error}} <a routerLink="/carta">Volver a la carta</a></p>
+    <ng-template #loading><p role="status">Cargando los detalles…</p></ng-template>
 </ng-template>

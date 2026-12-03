@@ -42,3 +42,14 @@ jobs:
           --browsers=ChromeHeadless
           --ts-config=tsconfig.ci.json
           --include=src/app/service/cart.service.spec.ts
+
+  docker:
+    name: Construir ambas imágenes Docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+      - name: Construir la imagen del backend
+        run: docker build --progress=plain -f Dockerfile -t meson-backend .
+      - name: Construir la imagen del frontend
+        run: docker build --progress=plain -f angular/Dockerfile -t meson-frontend angular

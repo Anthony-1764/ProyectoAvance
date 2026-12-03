@@ -3,7 +3,6 @@ import { RegisterComponent } from './register/register.component';
 import { HomeComponent } from './home/home.component';
 import { ProductdetailsComponent } from './productdetails/productdetails.component';
 import { CategoryComponent } from './category/category.component';
-import { CategoryproductsComponent } from './categoryproducts/categoryproducts.component';
 import { CartComponent } from './cart/cart.component';
 import { ProfileComponent } from './profile/profile.component';
 import { AddressComponent } from './address/address.component';
@@ -24,8 +23,9 @@ export const routes: Routes = [
     {path: 'login', redirectTo: '/home?acceso=1', pathMatch: 'full'},
     {path: 'home', component: HomeComponent},
     {path: 'product/:productId', component: ProductdetailsComponent},
-    {path: 'categories', component: CategoryComponent},
-    {path: 'products/:categoryId', component: CategoryproductsComponent},
+    {path: 'carta', component: CategoryComponent},
+    {path: 'categories', redirectTo: '/carta', pathMatch: 'full'},
+    {path: 'products/:categoryId', component: CategoryComponent},
     {path: 'cart', component: CartComponent},
 
     /**USUARIOS PUBLICOS */

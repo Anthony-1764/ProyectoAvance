@@ -4,11 +4,11 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 
 
-interface Product{
+export interface Product{
   id: string,
   name: string,
   description: string,
-  price: number,
+  price?: number | null,
   imageUrl: string
 }
 
@@ -28,7 +28,7 @@ export class ProductlistComponent {
   @Input() products: Product[] = []
 
   addToCart(product: Product): void{
-    this.cartService.addItem(product)
+    if (product.price != null) this.cartService.addItem(product)
   }
 
   incrementItem(product: Product): void{

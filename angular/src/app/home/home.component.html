@@ -3,10 +3,10 @@
     <div class="hero-content">
       <p class="section-label">Ica, Perú</p>
       <h1 id="hero-title">El Mesón <span>del Desierto</span></h1>
-      <p class="hero-description">Platos iqueños, dulces tradicionales y bebidas para compartir.</p>
+      <p class="hero-description">Sabores iqueños, tardes de piscina y planes para disfrutar juntos.</p>
       <div class="hero-actions">
-        <a class="hero-action" routerLink="." fragment="productos">Ver la carta</a>
-        <a class="hero-secondary" routerLink="/categories">Explorar categorías</a>
+        <a class="hero-action" routerLink="/carta">Ver la carta</a>
+        <a class="hero-secondary" routerLink="." fragment="productos">Ver destacados</a>
       </div>
     </div>
     <img class="hero-image" src="images/meson-piscina-atardecer.png"
@@ -17,10 +17,10 @@
     <header class="products-heading">
       <div>
         <p class="section-label">La carta</p>
-        <h2 id="products-title">{{search ? 'Resultados de búsqueda' : 'Sabores de Ica'}}</h2>
-        <p>{{search ? 'Productos que coinciden con «' + search + '».' : 'Elige tus favoritos y revisa tu pedido en el carrito.'}}</p>
+        <h2 id="products-title">{{search ? 'Resultados de búsqueda' : 'Destacados del Mesón'}}</h2>
+        <p>{{search ? 'Productos que coinciden con «' + search + '».' : 'Una selección de platos, bebidas y experiencias. En la carta encontrarás todas las opciones.'}}</p>
       </div>
-      <a class="hero-secondary" routerLink="/categories">Ver categorías</a>
+      <a class="hero-secondary" routerLink="/carta">Ver carta completa</a>
     </header>
 
     <div class="catalog-status" *ngIf="loading" role="status">Cargando la carta…</div>
@@ -30,7 +30,7 @@
     </div>
     <div class="catalog-status" *ngIf="!loading && !error && !products.length" role="status">
       <p>{{search ? 'No encontramos productos para esta búsqueda.' : 'Aún no hay productos disponibles.'}}</p>
-      <a *ngIf="search" class="hero-secondary" routerLink="/home" fragment="productos">Volver a la carta</a>
+      <a *ngIf="search" class="hero-secondary" routerLink="/carta">Volver a la carta</a>
     </div>
     <ng-container *ngIf="!loading && !error && products.length">
       <app-productlist [products]="products"></app-productlist>
