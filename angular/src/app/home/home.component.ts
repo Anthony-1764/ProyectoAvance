@@ -1,70 +1,76 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subject, catchError, combineLatest, map, of, startWith, switchMap } from 'rxjs';
 import { PaginationComponent } from '../pagination/pagination.component';
 import { ProductlistComponent } from '../productlist/productlist.component';
 import { ApiService } from '../service/api.service';
-import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, PaginationComponent, ProductlistComponent],
+  imports: [CommonModule, RouterLink, PaginationComponent, ProductlistComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })
 export class HomeComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly refresh = new Subject<void>();
+  private readonly pageSize = 8;
 
-  constructor(private apiService: ApiService, private router: Router, private route: ActivatedRoute) { }
   products: any[] = [];
   currentPage = 1;
   totalPages = 0;
-  itemsPerPage = 8;
-  error: any = null;
+  loading = true;
+  error = '';
+  search = '';
+
+  constructor(
+    private readonly apiService: ApiService,
+    private readonly router: Router,
+    private readonly route: ActivatedRoute
+  ) {}
 
   ngOnInit(): void {
-    this.route.queryParamMap.subscribe((params: ParamMap) => {
-      const searchItem = params.get('search');
-      const pageParam = params.get('page');
-      this.currentPage = pageParam ? +pageParam : 1
-      this.fetchProducts(searchItem)
-    })
+    combineLatest([this.route.queryParamMap, this.refresh.pipe(startWith(undefined))]).pipe(
+      switchMap(([params]) => {
+        this.search = params.get('search')?.trim() || '';
+        const requestedPage = Number(params.get('page'));
+        const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+        this.loading = true;
+        this.error = '';
+        const request = this.search ? this.apiService.searchProducts(this.search) : this.apiService.getAllProducts();
+        return request.pipe(
+          map(response => ({ products: response.productList || [], page, error: '' })),
+          catchError(error => of({
+            products: [],
+            page: 1,
+            error: this.search && error.status === 404 ? '' : 'No pudimos cargar los productos. Intenta de nuevo.'
+          }))
+        );
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(({ products, page, error }) => {
+      this.loading = false;
+      this.error = error;
+      this.totalPages = Math.ceil(products.length / this.pageSize);
+      this.currentPage = Math.min(page, this.totalPages || 1);
+      const start = (this.currentPage - 1) * this.pageSize;
+      this.products = products.slice(start, start + this.pageSize);
+    });
   }
 
-  fetchProducts(searchItem: string | null): void {
-    const productObservable = searchItem ? this.apiService.searchProducts(searchItem)
-      : this.apiService.getAllProducts();
-
-    productObservable.subscribe({
-      next: (response) => {
-        if (response?.productList && response.productList.length > 0) {
-          this.handleProductResponse(response.productList)
-        } else {
-          this.error = 'Producto no encontrado'
-        }
-      },
-      error: (error) => {
-        console.log(error)
-        this.error = error?.error?.message || "Error al obtener el producto";
-      }
-    })
-
-  }
-
-  handleProductResponse(products: []): void {
-    this.totalPages = Math.ceil(products.length / this.itemsPerPage);
-    this.products = products.slice(
-      (this.currentPage - 1) * this.itemsPerPage,
-      this.currentPage * this.itemsPerPage
-    )
-    console.log(this.products)
+  retry(): void {
+    this.refresh.next();
   }
 
   changePage(page: number): void {
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { page },
-      queryParamsHandling: 'merge'
-    })
+      queryParamsHandling: 'merge',
+      fragment: 'productos'
+    });
   }
-
 }

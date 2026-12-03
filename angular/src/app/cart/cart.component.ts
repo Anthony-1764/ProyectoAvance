@@ -1,97 +1,101 @@
+import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ApiService } from '../service/api.service';
 import { CartService } from '../service/cart.service';
-import { Router } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { LoginDialogService } from '../service/login-dialog.service';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './cart.component.html',
   styleUrl: './cart.component.css'
 })
 export class CartComponent implements OnInit {
+  cart: any[] = [];
+  totalPrice = 0;
+  step: 'cart' | 'review' | 'complete' = 'cart';
+  message = '';
+  submitting = false;
 
-  constructor(private apiService:ApiService, private cartService:CartService, private router:Router) {}
+  constructor(
+    private readonly apiService: ApiService,
+    private readonly cartService: CartService,
+    readonly login: LoginDialogService
+  ) {}
 
-  cart:any[] = [];
-  message: any = null;
-  totalPrice:number = 0;
+  get isAuthenticated(): boolean {
+    return this.apiService.isAuthenticated();
+  }
 
   ngOnInit(): void {
-      this.loadCart();
+    this.loadCart();
   }
 
-  loadCart():void{
+  loadCart(): void {
     this.cart = this.cartService.getCart();
-    this.calculateTotalPrice()
+    this.totalPrice = this.cart.reduce((total, item) => total + item.price * item.quantity, 0);
   }
 
-  calculateTotalPrice():void{
-    this.totalPrice = this.cart.reduce((total, item) => total + item.price * item.quantity, 0)
-  }
-
-  incrementItem(itemId: number):void{
-    this.cartService.incrementItem(itemId)
+  incrementItem(itemId: number): void {
+    this.cartService.incrementItem(itemId);
     this.loadCart();
   }
 
-  decrementItem(itemId: number):void{
-    this.cartService.decrementItem(itemId)
+  decrementItem(itemId: number): void {
+    this.cartService.decrementItem(itemId);
     this.loadCart();
   }
 
-  removeItem(itemId: number):void{
-    this.cartService.removeItem(itemId)
-    this.loadCart();
-  }
-  clearCart():void{
-    this.cartService.clearCart()
+  removeItem(itemId: number): void {
+    this.cartService.removeItem(itemId);
     this.loadCart();
   }
 
+  clearCart(): void {
+    this.cartService.clearCart();
+    this.loadCart();
+  }
 
-  handleCheckOut():void{
-    if (!this.apiService.isAuthenticated()) {
-      this.message = "Necesitas iniciar sesion antes de poder hacer un pedido"
-      setTimeout(()=>{
-        this.message = null
-        this.router.navigate(['/login'])
-      }, 3000)
+  showReview(heading: HTMLElement): void {
+    if (!this.cart.length) return;
+    this.message = '';
+    this.step = 'review';
+    heading.focus();
+  }
+
+  returnToCart(heading: HTMLElement): void {
+    this.message = '';
+    this.step = 'cart';
+    heading.focus();
+  }
+
+  handleCheckOut(heading: HTMLElement): void {
+    if (this.submitting || !this.cart.length) return;
+    if (!this.isAuthenticated) {
+      this.login.open();
       return;
     }
 
-    const orderItems = this.cart.map(item =>({
-      productId: item.id,
-      quantity: item.quantity
-    }));
-
-    const orderRequest = {
-      totalPrice: this.totalPrice,
-      items: orderItems
-    }
-
-    this.apiService.createOrder(orderRequest).subscribe({
-      next:(response)=>{
-        this.message = (response.message)
-        if (response.status === 200) {
-          this.cartService.clearCart();
-          this.loadCart();
+    this.message = '';
+    this.submitting = true;
+    const items = this.cart.map(item => ({ productId: item.id, quantity: item.quantity }));
+    this.apiService.createOrder({ totalPrice: this.totalPrice, items }).subscribe({
+      next: (response) => {
+        this.submitting = false;
+        if (response.status !== 200) {
+          this.message = response.message || 'No se pudo registrar el pedido.';
+          return;
         }
+        this.clearCart();
+        this.step = 'complete';
+        heading.focus();
       },
-      error:(error)=>{
-        console.log(error)
-        this.message = error?.error?.message || "No se pudo realizar el pedido"
+      error: (error) => {
+        this.submitting = false;
+        this.message = error.error?.message || 'No se pudo registrar el pedido. Intenta de nuevo.';
       }
-    })
-
-
-
-
+    });
   }
-
-
-
-
 }

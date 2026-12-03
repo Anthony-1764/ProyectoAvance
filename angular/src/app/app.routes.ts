@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { RegisterComponent } from './register/register.component';
-import { LoginComponent } from './login/login.component';
 import { HomeComponent } from './home/home.component';
 import { ProductdetailsComponent } from './productdetails/productdetails.component';
 import { CategoryComponent } from './category/category.component';
@@ -22,7 +21,7 @@ import { AdminorderdetailsComponent } from './admin/adminorderdetails/adminorder
 export const routes: Routes = [
     /**RUTAS PUBLICAS */
     {path: 'register', component: RegisterComponent},
-    {path: 'login', component: LoginComponent},
+    {path: 'login', redirectTo: '/home?acceso=1', pathMatch: 'full'},
     {path: 'home', component: HomeComponent},
     {path: 'product/:productId', component: ProductdetailsComponent},
     {path: 'categories', component: CategoryComponent},

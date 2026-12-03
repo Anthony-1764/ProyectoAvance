@@ -1,9 +1,24 @@
-<div class="admin">
-    <h1>Bienvenido administrador</h1>
-    <button (click)="navigateTo('/admin/categories')">Gestion de Categorias</button>
-    <button (click)="navigateTo('/admin/products')" >Gestion de Productos</button>
-    <button (click)="navigateTo('/admin/orders')">Gestion de ordenes</button>
-</div>
-<br>
-<br>
-<br>
+<main class="admin-dashboard">
+  <header class="admin-intro">
+    <h1>Panel de administración</h1>
+    <p>Gestiona la carta y revisa los pedidos del restaurante.</p>
+  </header>
+
+  <section class="admin-links" aria-label="Secciones del panel">
+    <button type="button" (click)="navigateTo('/admin/categories')">
+      <strong>Categorías</strong>
+      <span>Organiza los platos y bebidas en secciones de la carta.</span>
+      <span class="admin-action">Gestionar categorías <span aria-hidden="true">→</span></span>
+    </button>
+    <button type="button" (click)="navigateTo('/admin/products')">
+      <strong>Productos</strong>
+      <span>Consulta el catálogo y actualiza nombres, precios y fotos.</span>
+      <span class="admin-action">Gestionar productos <span aria-hidden="true">→</span></span>
+    </button>
+    <button type="button" (click)="navigateTo('/admin/orders')">
+      <strong>Pedidos</strong>
+      <span>Consulta los detalles de cada pedido y actualiza su estado.</span>
+      <span class="admin-action">Gestionar pedidos <span aria-hidden="true">→</span></span>
+    </button>
+  </section>
+</main>
