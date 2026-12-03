@@ -8,6 +8,7 @@ import com.restaurant.MesondelDesierto.entity.OrderItem;
 import com.restaurant.MesondelDesierto.entity.Product;
 import com.restaurant.MesondelDesierto.entity.User;
 import com.restaurant.MesondelDesierto.enums.OrderStatus;
+import com.restaurant.MesondelDesierto.exception.InvalidCredentialsException;
 import com.restaurant.MesondelDesierto.exception.NotFoundException;
 import com.restaurant.MesondelDesierto.mapper.EntityDtoMapper;
 import com.restaurant.MesondelDesierto.repository.OrderItemRepo;
@@ -48,6 +49,10 @@ public class OrderItemServiceImpl implements OrderItemService {
         List<OrderItem> orderItems = orderRequest.getItems().stream().map(orderItemRequest -> {
             Product product = productRepo.findById(orderItemRequest.getProductId())
                     .orElseThrow(()-> new NotFoundException("Producto no encontrado"));
+
+            if (product.getPrice() == null) {
+                throw new InvalidCredentialsException("Este producto requiere consultar su precio antes de pedirlo.");
+            }
 
             OrderItem orderItem = new OrderItem();
             orderItem.setProduct(product);

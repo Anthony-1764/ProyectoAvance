@@ -1,1 +1,6 @@
 /* Los estilos visuales del catálogo viven en styles.css para respetar el presupuesto de Angular. */
+
+.product-inquiry{font-size:.88rem;font-weight:700;color:#75421f}
+
+.product-visual{position:relative}
+.image-note{position:absolute;bottom:9px;right:9px;padding:4px 8px;border-radius:6px;background:#fff8ed;color:#49301e;font-size:.72rem;font-weight:650;line-height:1.3;pointer-events:none}

@@ -1,66 +1,21 @@
-* {
-  box-sizing: border-box;
-  font-family: 'Poppins', sans-serif;
-}
-
-/* Contenedor principal */
-.container {
-  max-width: 600px;
-  margin: 40px auto;
-  padding: 28px;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-}
-
-/* Mensaje de error */
-.error {
-  margin-bottom: 20px;
-  padding: 10px;
-  border-radius: 6px;
-  color: #842029;
-  background: #f8d7da;
-  text-align: center;
-  font-size: 14px;
-}
-
-/* Título */
-.container h2 {
-  text-align: center;
-  font-size: 2rem;
-  margin-bottom: 24px;
-  color: #f68b1e;
-  font-weight: 700;
-}
-
-/* Lista */
-.container ul {
-  list-style-type: none;
-  padding: 0;
-  margin: 0 0 12px;
-}
-
-/* Ítems */
-.container li {
-  margin-bottom: 12px;
-  text-align: center;
-}
-
-/* Botones de categoría */
-.container li button {
-  width: 100%;
-  padding: 12px 18px;
-  background-color: #f68b1e;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 16px;
-  font-weight: 600;
-  transition: background-color 0.2s ease, transform 0.1s ease;
-}
-
-.container li button:hover {
-  background-color: #d97706;
-  transform: translateY(-2px);
-}
+.carta{max-width:1216px;margin:auto;padding:clamp(16px,4vw,44px) clamp(16px,4vw,32px) 72px;color:#292219}
+.carta-intro{display:grid;grid-template-columns:1.08fr 1fr;background:#292518;color:#fff9ed;overflow:hidden;border-radius:24px}
+.intro-copy{padding:clamp(28px,5vw,68px);align-self:center}
+.eyebrow{margin:0 0 12px;color:#8f431c;font-size:.78rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.intro-copy .eyebrow{color:#ffc287}
+.carta h1{font-size:clamp(2.7rem,6vw,5.4rem);line-height:.94;letter-spacing:-.065em;margin:0 0 22px}
+.intro-copy p:last-child{max-width:32ch;margin:0;color:#eee4d3;font-size:1.05rem;line-height:1.6}
+.carta-intro img{width:100%;height:100%;min-height:280px;object-fit:cover;object-position:center 60%;display:block}
+.carta-menu{padding-top:clamp(32px,5vw,64px)}
+.carta-menu h2{font-size:clamp(1.85rem,4vw,3rem);letter-spacing:-.045em;margin:0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 24px}
+.filters button{min-height:44px;padding:7px 15px;border:1px solid #dac9b7;border-radius:99px;background:#fffcf6;color:#533522;font:inherit;font-weight:650;cursor:pointer}
+.filters button:hover{border-color:#a25727}
+.filters button[aria-pressed="true"]{background:#774018;border-color:#774018;color:#fff}
+.result-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:1px solid #e6d9cc;padding-top:18px;margin-bottom:6px}
+.result-line h3{margin:0;font-size:1.24rem}
+.result-line span,.feedback{color:#634d3a}
+.feedback{background:#f7eee2;border-radius:12px;padding:12px 16px}
+.text-button{background:none;border:0;padding:8px;color:#793c17;text-decoration:underline;cursor:pointer;font:inherit}
+.carta button:focus-visible{outline:2px solid #91420f;outline-offset:3px}
+@media(max-width:640px){.carta-intro{grid-template-columns:1fr}.carta-intro img{min-height:0;max-height:200px;aspect-ratio:2/1}}

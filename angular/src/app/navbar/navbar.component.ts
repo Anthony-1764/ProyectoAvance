@@ -55,7 +55,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   handleSearchSubmit(): void {
-    this.router.navigate(['/home'], { queryParams: { search: this.searchValue.trim() || null } });
+    this.router.navigate(['/carta'], { queryParams: { search: this.searchValue.trim() || null } });
   }
 
   handleLogout(): void {

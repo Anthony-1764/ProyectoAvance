@@ -19,7 +19,6 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<Response> registerUser(@RequestBody UserDto registrationRequest){
-        System.out.println(registrationRequest);
         return ResponseEntity.ok(userService.registerUser(registrationRequest));
     }
     @PostMapping("/login")

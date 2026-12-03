@@ -1,0 +1,7 @@
+.git
+angular
+.env*
+**/.env*
+MesondelDesierto/target
+MesondelDesierto/.meson-local.properties
+MesondelDesierto/src/main/resources/application.properties

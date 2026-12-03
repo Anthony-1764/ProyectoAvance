@@ -1,14 +1,39 @@
-<div class="container">
-    <ng-container *ngIf="error; else categoryList">
-        <p class="error">{{error}}</p>
-    </ng-container>
+<main class="carta">
+  <header class="carta-intro">
+    <div class="intro-copy">
+      <p class="eyebrow">Mesón del Desierto · Ica</p>
+      <h1>Nuestra carta</h1>
+      <p>Sabores iqueños para almorzar, bebidas para compartir y planes al aire libre para disfrutar en grupo.</p>
+    </div>
+    <img src="images/meson-letrero.png" alt="Letrero y áreas verdes de El Mesón del Desierto">
+  </header>
 
-    <ng-template #categoryList>
-        <div>
-            <h2>Categorias</h2>
-            <ul *ngFor = "let category of categories" (click) ="handleCategoryClick(category.id)">
-                <li><button>{{category.name}}</button></li>
-            </ul>
-        </div>
-    </ng-template>
-</div>
+  <section class="carta-menu" aria-labelledby="menu-title" [attr.aria-busy]="loading">
+    <p class="eyebrow">Explora el Mesón</p>
+    <h2 id="menu-title">¿Qué te provoca hoy?</h2>
+    <div class="filters" role="group" aria-label="Filtrar por categoría">
+      <button type="button" (click)="choose('')" [attr.aria-pressed]="!category">Todos</button>
+      <button type="button" *ngFor="let item of categories" (click)="choose('' + item.id)"
+        [attr.aria-pressed]="category === ('' + item.id)">{{item.name}}</button>
+    </div>
+    <p *ngIf="categoriesError" class="feedback">No se cargaron los filtros.
+      <button class="text-button" type="button" (click)="retry()">Reintentar</button>
+    </p>
+    <p *ngIf="search" class="feedback">Búsqueda: «{{search}}»
+      <button class="text-button" type="button" (click)="choose(category, '')">Quitar búsqueda</button>
+    </p>
+
+    <div class="result-line" aria-live="polite">
+      <h3>{{selection}}</h3>
+      <span *ngIf="!loading && !error">{{products.length}} {{products.length === 1 ? 'opción' : 'opciones'}}</span>
+    </div>
+    <p *ngIf="loading" class="feedback" role="status">Cargando la carta…</p>
+    <p *ngIf="error" class="feedback" role="alert">{{error}}
+      <button class="text-button" type="button" (click)="retry()">Reintentar</button>
+    </p>
+    <p *ngIf="!loading && !error && !products.length" class="feedback">No hay opciones con estos filtros.
+      <button *ngIf="category || search" class="text-button" type="button" (click)="choose('', '')">Ver toda la carta</button>
+    </p>
+    <app-productlist *ngIf="!loading && !error && products.length" [products]="products"></app-productlist>
+  </section>
+</main>

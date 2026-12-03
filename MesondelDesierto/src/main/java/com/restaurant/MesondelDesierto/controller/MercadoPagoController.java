@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/mp")
-@CrossOrigin(origins = "*")
 public class MercadoPagoController {
 
     private final MercadoPagoService mercadoPagoService;
