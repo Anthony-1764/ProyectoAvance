@@ -8,7 +8,15 @@ Proyecto colaborativo desarrollado con Spring Boot y Angular para gestionar prod
 
 [Abrir el frontend en GitHub Pages](https://anthony-1764.github.io/ProyectoAvance/)
 
-GitHub Pages publica automáticamente el frontend cuando llegan a `main` cambios de Angular o del workflow de despliegue. La versión pública permite revisar la interfaz. Las funciones conectadas a productos, autenticación, pedidos y administración requieren un backend Spring Boot accesible. Actualmente el backend se ejecuta de forma local en el puerto `2424`.
+GitHub Pages conserva la publicación estática del frontend del avance 02.
+
+### Despliegue completo en Railway (avance 04)
+
+- [Abrir la página pública en Railway](https://meson-frontend-production.up.railway.app/)
+- [Abrir la API pública de categorías](https://meson-backend-production.up.railway.app/category/get-all)
+- Backend: Spring Boot; frontend: Angular y Nginx; base de datos: MySQL en la red privada de Railway.
+- Los servicios se construyen desde los Dockerfiles del repositorio. GitHub Actions comprueba Angular y la construcción de ambas imágenes; Railway espera las comprobaciones antes de desplegar cambios de `main`.
+- Las credenciales y direcciones de conexión se configuran mediante variables de entorno de Railway, no se guardan en el repositorio.
 
 ## Cambios del avance 02
 
