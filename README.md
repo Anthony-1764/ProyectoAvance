@@ -93,21 +93,6 @@ docker ps
 
 Comprueba el [frontend local](http://localhost:8080/carta) y la [API local de categorías](http://localhost:2424/category/get-all). Los puertos `8080` y `2424` deben estar libres antes de levantar los contenedores.
 
-### 3. Carga el catálogo de demostración
-
-Cuando la API responda, Spring Boot ya habrá creado las tablas. Ejecuta los tres scripts en este orden:
-
-```powershell
-$scripts = 'catalogo-demo.sql', 'ofertas-meson.sql', 'imagenes-carta.sql'
-foreach ($archivo in $scripts) {
-    docker cp "MesondelDesierto/sql/$archivo" "meson-dev-db:/tmp/$archivo"
-    if ($LASTEXITCODE -ne 0) { throw "No se pudo copiar $archivo" }
-    docker exec meson-dev-db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql --default-character-set=utf8mb4 -u$MYSQL_USER $MYSQL_DATABASE < /tmp/$1' sh $archivo
-    if ($LASTEXITCODE -ne 0) { throw "Falló la importación de $archivo" }
-}
-```
-
-Recarga la Carta para ver los productos. Para detener los contenedores sin borrar la base local, ejecuta `docker stop meson-dev-frontend meson-dev-backend meson-dev-db`.
 
 ## Integrantes
 
