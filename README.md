@@ -39,10 +39,82 @@ GitHub Pages conserva la publicación estática del frontend del avance 02.
 ## Tecnologías
 
 - Angular 18
-- Spring Boot
+- Spring Boot y Java 21
+- MySQL 8.4
+- Docker, Nginx y Railway
 - Git y GitHub
 - GitHub Actions
 - GitHub Pages
+
+## Ejecución local con Docker
+
+Desde la raíz del repositorio, con **Docker Desktop iniciado**, abre PowerShell. La prueba local usa una base independiente; estos pasos no conectan con MySQL de Railway.
+
+### 1. Configura el entorno local
+
+Crea `.env.mysql.local` con los siguientes nombres de variables. Reemplaza los valores `CAMBIA_...` por contraseñas de prueba distintas.
+
+```dotenv
+MYSQL_DATABASE=meson_del_desierto
+MYSQL_USER=meson_app
+MYSQL_PASSWORD=CAMBIA_ESTA_CLAVE
+MYSQL_ROOT_PASSWORD=CAMBIA_ESTA_OTRA_CLAVE
+```
+
+Crea `.env.backend.local`. Usa en `MESON_DB_PASSWORD` la misma clave que en `MYSQL_PASSWORD`. Genera un valor aleatorio de al menos 32 caracteres para `MESON_JWT_SECRET`.
+
+```dotenv
+MESON_DB_URL=jdbc:mysql://meson-dev-db:3306/meson_del_desierto
+MESON_DB_USER=meson_app
+MESON_DB_PASSWORD=CAMBIA_ESTA_CLAVE
+MESON_JWT_SECRET=CAMBIA_ESTE_SECRETO
+```
+
+Ambos archivos están excluidos de Git. No uses las credenciales de Railway para la prueba local.
+
+### 2. Construye las imágenes y levanta los tres servicios
+
+```powershell
+docker build -t meson-backend .
+docker build -t meson-frontend ./angular
+docker network create meson-dev
+docker volume create meson-dev-mysql
+docker run -d --name meson-dev-db --network meson-dev --env-file .env.mysql.local --mount source=meson-dev-mysql,target=/var/lib/mysql mysql:8.4
+docker logs --tail 30 meson-dev-db
+```
+
+Espera a que MySQL indique que está listo en el puerto `3306`. En esta configuración, la base de datos no publica un puerto hacia el equipo anfitrión.
+
+```powershell
+docker run -d --name meson-dev-backend --network meson-dev --env-file .env.backend.local -p 127.0.0.1:2424:2424 meson-backend
+docker run -d --name meson-dev-frontend --network meson-dev -p 127.0.0.1:8080:80 meson-frontend
+docker ps
+```
+
+Comprueba el [frontend local](http://localhost:8080/carta) y la [API local de categorías](http://localhost:2424/category/get-all). Los puertos `8080` y `2424` deben estar libres antes de levantar los contenedores.
+
+### 3. Carga el catálogo de demostración
+
+Cuando la API responda, Spring Boot ya habrá creado las tablas. Ejecuta los tres scripts en este orden:
+
+```powershell
+$scripts = 'catalogo-demo.sql', 'ofertas-meson.sql', 'imagenes-carta.sql'
+foreach ($archivo in $scripts) {
+    docker cp "MesondelDesierto/sql/$archivo" "meson-dev-db:/tmp/$archivo"
+    if ($LASTEXITCODE -ne 0) { throw "No se pudo copiar $archivo" }
+    docker exec meson-dev-db sh -c 'MYSQL_PWD=$MYSQL_PASSWORD mysql --default-character-set=utf8mb4 -u$MYSQL_USER $MYSQL_DATABASE < /tmp/$1' sh $archivo
+    if ($LASTEXITCODE -ne 0) { throw "Falló la importación de $archivo" }
+}
+```
+
+Recarga la Carta para ver los productos. Para detener los contenedores sin borrar la base local, ejecuta `docker stop meson-dev-frontend meson-dev-backend meson-dev-db`.
+
+## Integrantes
+
+- Roger Huaman Jayo
+- Anthony Huayta Cabana
+- Yadira Machado Quispe
+- Dante Manuel Soto Armas
 
 ## Ejecución local del frontend
 
