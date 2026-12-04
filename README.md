@@ -13,7 +13,6 @@ GitHub Pages conserva la publicación estática del frontend del avance 02.
 ### Despliegue completo en Railway (avance 04)
 
 - [Abrir la página pública en Railway](https://meson-frontend-production.up.railway.app/)
-- [Abrir la API pública de categorías](https://meson-backend-production.up.railway.app/category/get-all)
 - Backend: Spring Boot; frontend: Angular y Nginx; base de datos: MySQL en la red privada de Railway.
 - Los servicios se construyen desde los Dockerfiles del repositorio. GitHub Actions comprueba Angular y la construcción de ambas imágenes; Railway espera las comprobaciones antes de desplegar cambios de `main`.
 - Las credenciales y direcciones de conexión se configuran mediante variables de entorno de Railway, no se guardan en el repositorio.
@@ -34,7 +33,6 @@ GitHub Pages conserva la publicación estática del frontend del avance 02.
 - El PR #24 corrigió el issue #18. El carrito conserva los datos válidos y se recupera con un carrito vacío cuando los datos guardados contienen JSON inválido o un valor que no es un arreglo. Las tres pruebas del servicio pasaron antes de fusionar el PR.
 - Integramos la prueba de arranque de Spring Boot en el PR #23 y corregimos los errores de compilación de Java detectados en el backend. El workflow **Calidad del frontend** verifica Angular.
 
-[Issue #18](https://github.com/Anthony-1764/ProyectoAvance/issues/18) · [Pull request #24](https://github.com/Anthony-1764/ProyectoAvance/pull/24) · [Historial de Calidad del frontend](https://github.com/Anthony-1764/ProyectoAvance/actions/workflows/ci.yml) · [Releases del proyecto](https://github.com/Anthony-1764/ProyectoAvance/releases)
 
 ## Tecnologías
 
